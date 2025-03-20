@@ -12,17 +12,17 @@ void main() {
           ChangeNotifierProvider(create: (_) => AccountGlobal()),
           ChangeNotifierProvider(create: (_) => GlobalObject()),
         ],
-        child: const FantomGames(),
+        child: const IFTLZ(),
       )
   );
 }
 
-class FantomGames extends StatelessWidget {
-  const FantomGames({super.key});
+class IFTLZ extends StatelessWidget {
+  const IFTLZ({super.key});
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Fantom Games',
+      title: 'IFTLZ',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,

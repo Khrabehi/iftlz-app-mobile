@@ -1,6 +1,9 @@
+import 'dart:developer' as console;
+
 import 'package:IFTLZ/connection/disconnect_in_api.dart';
 import 'package:IFTLZ/reusable_widget/method/hex_string_to_color.dart';
 import 'package:IFTLZ/views/connection/sign_up_page.dart';
+import 'package:IFTLZ/views/home.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:IFTLZ/connection/connection_user_to_api.dart';
@@ -10,7 +13,6 @@ import 'package:IFTLZ/model/global_account.dart';
 import 'package:IFTLZ/model/global_object.dart';
 import 'package:IFTLZ/reusable_widget/method/message_pop_up.dart';
 import 'package:IFTLZ/reusable_widget/widget/text_field.dart';
-
 import '../../reusable_widget/method/session_managing.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -59,7 +61,7 @@ class SignInScreenState extends State<SignInScreen> {
                               context,
                               MaterialPageRoute(
                                 builder: (context) =>
-                                const SignUpScreen(),
+                                const HomeScreen(),
                               ),
                             );
                           }
@@ -130,6 +132,7 @@ class SignInScreenState extends State<SignInScreen> {
                                           usableTextField(
                                             "Entrez votre mot de passe", Icons.lock_outline,true,
                                             _passwordTextController,false,Colors.lightBlueAccent, screenWidth*0.8, screenHeight*0.07),
+
                                           //Checkbox pour rester connecté
                                           Row(
                                             children: <Widget>[
@@ -229,7 +232,8 @@ class SignInScreenState extends State<SignInScreen> {
                                                 } else {
                                                   connectingUserToApi(_pseudoTextController.text,_passwordTextController.text,_isStayLoggedIn, context)
                                                       .then((List<dynamic> myList) {
-                                                    if (myList[0] == "ok") {
+                                                      console.log(myList.toString());
+                                                    if (myList[0] == "OK") {
                                                       if (context.mounted) {
                                                         user.updateAccount(
                                                             myList[1],
@@ -239,7 +243,7 @@ class SignInScreenState extends State<SignInScreen> {
                                                           context,
                                                           MaterialPageRoute(
                                                             builder: (context) =>
-                                                            const SignUpScreen(),
+                                                            const HomeScreen(),
                                                           ),
                                                         );
                                                       }
@@ -284,8 +288,7 @@ class SignInScreenState extends State<SignInScreen> {
                                                                                 "Vous pouvez vous connecter",
                                                                                 "FFFFFF"
                                                                             );
-                                                                            object.alreadyConnected =
-                                                                            false;
+                                                                            object.alreadyConnected = false;
                                                                           } else {
                                                                             showMessagePopUp(
                                                                                 context, "Erreur",
