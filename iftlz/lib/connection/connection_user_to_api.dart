@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:IFTLZ/views/home.dart';
 import 'package:crypto/crypto.dart';
 import 'package:IFTLZ/model/global_object.dart';
 import 'package:IFTLZ/reusable_widget/method/session_managing.dart';
@@ -69,6 +70,7 @@ Future<List<dynamic>> connectingUserToApi(String pseudo, String password, bool s
         result.add("OK");
         result.add(rep['email']);
         result.add(rep['pseudo']);
+        object.alreadyConnected = true;
         return result;
       } else{
         result.add("error unknown");

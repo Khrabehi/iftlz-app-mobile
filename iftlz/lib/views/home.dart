@@ -1,4 +1,10 @@
+import 'package:IFTLZ/connection/disconnect_in_api.dart';
+import 'package:IFTLZ/views/AddSong.dart';
+import 'package:IFTLZ/views/connection/sign_in_page.dart';
 import 'package:flutter/material.dart';
+import 'package:IFTLZ/model/global_object.dart';
+import 'package:IFTLZ/model/global_account.dart';
+import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -7,11 +13,17 @@ class HomeScreen extends StatefulWidget {
   HomeScreenState createState() => HomeScreenState();
 }
 
+late GlobalObject object;
+late AccountGlobal account;
+
 class HomeScreenState extends State<HomeScreen> {
+
 
   @override
   void initState() {
     super.initState();
+    object = Provider.of<GlobalObject>(context, listen: false);
+    account = Provider.of<AccountGlobal>(context, listen: false);
   }
 
   @override
@@ -23,10 +35,11 @@ class HomeScreenState extends State<HomeScreen> {
         children: [
           // Image de fond
           Container(
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage('assets/background.jpg'), // Chemin de ton image de fond
-                fit: BoxFit.cover,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFFBA3D2C), Color(0xFFFF9944)], // Couleurs proches de ta maquette
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
             ),
           ),
@@ -50,6 +63,7 @@ class HomeScreenState extends State<HomeScreen> {
                         icon: Icon(Icons.account_circle, color: Colors.white),
                         onPressed: () {
                           // Action pour ouvrir le profil
+                          _showAccountMenu(context);
                         },
                       ),
                     ],
@@ -59,11 +73,10 @@ class HomeScreenState extends State<HomeScreen> {
                   Center(
                     child: Image.asset(
                       'assets/logo.png', // Remplace par le chemin de ton logo
-                      width: 150,
-                      height: 150,
+                      width: 400,
+                      height: 400,
                     ),
                   ),
-                  SizedBox(height: 40),
                   // Bouton stylisé avec une loupe
                   ElevatedButton(
                     onPressed: () {
@@ -85,7 +98,7 @@ class HomeScreenState extends State<HomeScreen> {
                   SizedBox(height: 20),
                   // Petit texte en dessous du bouton
                   Text(
-                    'Appuyez pour écouter et identifier',
+                    'Vous avez zappé ? Lancez une recherche !',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 16,
@@ -109,4 +122,63 @@ class HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+  void _showAccountMenu(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+      ),
+      builder: (BuildContext context) {
+        return Container(
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 10),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: Icon(object.alreadyConnected ? Icons.logout : Icons.login, color: Colors.black),
+                title: Text(object.alreadyConnected ? 'Se déconnecter' : 'Se connecter'),
+                onTap: () {
+                  if(object.alreadyConnected){
+                    disconnectInApi(account.pseudo);
+                  }
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                      const SignInScreen(signupInfo: "Connexion : "),
+                    ),
+                  );
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.history, color: Colors.black),
+                title: Text('Historique'),
+                onTap: () {
+                  Navigator.pop(context);
+                  // Action pour afficher l'historique
+                  print('Historique');
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.library_music, color: Colors.black),
+                title: Text('Ajouter musique'),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                      const AddSongPage(),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
 }
