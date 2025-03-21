@@ -99,50 +99,50 @@ class SignUpScreenState extends State<SignUpScreen> {
                                     try {
                                       if (_emailTextController.text.isEmpty) {
                                         showMessagePopUp(context, "Email manquant",
-                                            "Veuillez rentrer votre mail", "FFFFFF");
+                                            "Veuillez rentrer votre mail", Colors.white54);
                                       } else if (!EmailValidator.validate(_emailTextController.text)) {
                                         showMessagePopUp(context, "Email Incorrect",
                                             "Veuillez rentrer correctement votre mail",
-                                            "FFFFFF");
+                                            Colors.white54);
                                       } else if (_pseudoTextController.text.isEmpty) {
                                         showMessagePopUp(context, "Pseudo manquant",
-                                            "Veuillez rentrer votre pseudo", "FFFFFF");
+                                            "Veuillez rentrer votre pseudo", Colors.white54);
                                       } else if (_passwordTextController.text.isEmpty) {
                                         showMessagePopUp(context, "Mot de passe manquant",
                                             "Veuillez rentrer votre mot de passe",
-                                            "FFFFFF");
+                                            Colors.white54);
                                       } else if (_passwordVerifyTextController.text
                                           .isEmpty) {
                                         showMessagePopUp(context, "Mot de passe manquant",
                                             "Veuillez confirmez votre mot de passe",
-                                            "FFFFFF");
+                                            Colors.white54);
                                       } else if (_passwordTextController.text.length <
                                           6) {
                                         showMessagePopUp(
                                             context, "Mot de passe incorrect",
                                             "Veuillez mettre un de minimum 6 caractères",
-                                            "FFFFFF");
+                                            Colors.white54);
                                       } else if (_passwordVerifyTextController.text !=
                                           _passwordTextController.text) {
                                         showMessagePopUp(
                                             context, "Mot de passe non identiques",
                                             "Les deux mots de passe ne sont pas identiques",
-                                            "FFFFFF");
+                                            Colors.white54);
                                       } else if (_pseudoTextController.text.length > 100){
                                         showMessagePopUp(
                                             context, "Pseudo trop long",
                                             "Votre pseudo ne peut pas dépasser 100 caractères",
-                                            "FFFFFF");
+                                            Colors.white54);
                                       } else if(_passwordVerifyTextController.text.length > 400){
                                         showMessagePopUp(
                                             context, "Mot de passe trop long",
                                             "Votre mot de passe ne peut pas dépasser 400 caractères",
-                                            "FFFFFF");
+                                            Colors.white54);
                                       } else if(_emailTextController.text.length > 200){
                                         showMessagePopUp(
                                             context, "Email trop long",
                                             "Votre email ne peut pas dépasser 200 caractères",
-                                            "FFFFFF");
+                                            Colors.white54);
                                       }else {
                                         String response = await creatingUserInApi(
                                             _emailTextController.text,
@@ -161,25 +161,25 @@ class SignUpScreenState extends State<SignUpScreen> {
                                             showMessagePopUp(
                                                 context, "Pseudo déjà utilisé",
                                                 "Ce pseudo est déjà utilisé par un utilisateur",
-                                                "FFFFFF");
+                                                Colors.white54);
                                           }
                                         } else if (response == "emailalreadyuse") {
                                           if (context.mounted) {
                                             showMessagePopUp(context, "Mail déjà utilisé",
                                                 "Cet email déjà utilisé par un utilisateur",
-                                                "FFFFFF");
+                                                Colors.white54);
                                           }
                                         } else {
                                           if (context.mounted) {
                                             showMessagePopUp(
-                                                context, "Erreur", response, "FFFFFF");
+                                                context, "Erreur", response, Colors.white54);
                                           }
                                         }
                                       }
                                     }catch(e){
                                       if (context.mounted) {
                                         showMessagePopUp(
-                                            context, "Erreur", e.toString(), "FFFFFF");
+                                            context, "Erreur", e.toString(), Colors.white54);
                                       }
                                     }
                                   },

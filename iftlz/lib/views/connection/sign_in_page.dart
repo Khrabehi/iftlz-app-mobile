@@ -1,7 +1,6 @@
 import 'dart:developer' as console;
 
 import 'package:IFTLZ/connection/disconnect_in_api.dart';
-import 'package:IFTLZ/reusable_widget/method/hex_string_to_color.dart';
 import 'package:IFTLZ/views/connection/sign_up_page.dart';
 import 'package:IFTLZ/views/home.dart';
 import 'package:flutter/foundation.dart';
@@ -218,17 +217,17 @@ class SignInScreenState extends State<SignInScreen> {
                                               try {
                                                 if (_pseudoTextController.text.isEmpty) {
                                                   showMessagePopUp(context, "Pseudo manquant",
-                                                      "Veuillez rentrer votre pseudo", "FFFFFF");
+                                                      "Veuillez rentrer votre pseudo", Colors.white54);
                                                 } else if (_passwordTextController.text.isEmpty) {
                                                   showMessagePopUp(
                                                       context, "Mot de passe manquant",
                                                       "Veuillez rentrer votre mot de passe",
-                                                      "FFFFFF");
+                                                      Colors.white54);
                                                 } else if (_passwordTextController.text.length < 6) {
                                                   showMessagePopUp(
                                                       context, "Mot de passe incorrect",
                                                       "Veuillez rentrer correctement votre mot de passe",
-                                                      "FFFFFF");
+                                                      Colors.white54);
                                                 } else {
                                                   connectingUserToApi(_pseudoTextController.text,_passwordTextController.text,_isStayLoggedIn, context)
                                                       .then((List<dynamic> myList) {
@@ -251,13 +250,13 @@ class SignInScreenState extends State<SignInScreen> {
                                                       if (context.mounted) {
                                                         showMessagePopUp(
                                                             context, "Utilisateur inconnu",
-                                                            "Ce pseudo n'existe pas", "FFFFFF");
+                                                            "Ce pseudo n'existe pas", Colors.white54);
                                                       }
                                                     } else if (myList[0] == "wrong_password") {
                                                       if (context.mounted) {
                                                         showMessagePopUp(
                                                             context, "Mot de passe incorrect",
-                                                            "Votre mot de passe est incorrect", "FFFFFF");
+                                                            "Votre mot de passe est incorrect", Colors.white54);
                                                       }
                                                     } else if (myList[0] == "already connected"){
                                                       if (context.mounted) {
@@ -269,8 +268,7 @@ class SignInScreenState extends State<SignInScreen> {
                                                                   title: const Text("Déjà Connecté"),
                                                                   content: const Text(
                                                                       "Vous êtes déjà connecté autre part, cliquez sur le bouton 'Se Déconnecter' vous vous déconnectez de votre ancien appareil."),
-                                                                  backgroundColor: hexStringToColor(
-                                                                      "FFFFFF"),
+                                                                  backgroundColor: Colors.white54,
                                                                   actions: [
                                                                     TextButton(
                                                                       onPressed: () {
@@ -286,13 +284,13 @@ class SignInScreenState extends State<SignInScreen> {
                                                                                 context,
                                                                                 "Déconnexion réussie",
                                                                                 "Vous pouvez vous connecter",
-                                                                                "FFFFFF"
+                                                                                Colors.white54
                                                                             );
                                                                             object.alreadyConnected = false;
                                                                           } else {
                                                                             showMessagePopUp(
                                                                                 context, "Erreur",
-                                                                                result, "FFFFFF"
+                                                                                result, Colors.white54
                                                                             );
                                                                           }
                                                                         });
@@ -318,7 +316,7 @@ class SignInScreenState extends State<SignInScreen> {
                                                       if (context.mounted) {
                                                         showMessagePopUp(
                                                             context, "Erreur",
-                                                            myList[0], "FFFFFF"
+                                                            myList[0], Colors.white54
                                                         );
                                                       }
                                                     }
@@ -327,7 +325,7 @@ class SignInScreenState extends State<SignInScreen> {
                                               }catch(e){
                                                 if (context.mounted) {
                                                   showMessagePopUp(context, "Erreur",
-                                                      e.toString(), "FFFFFF");
+                                                      e.toString(), Colors.white54);
                                                 }
                                               }
                                             },

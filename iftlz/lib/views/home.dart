@@ -1,5 +1,4 @@
 import 'package:IFTLZ/reusable_widget/method/message_pop_up.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -29,7 +28,7 @@ class HomeScreenState extends State<HomeScreen> {
             Text('Welcome to the Home Screen!'),
             ElevatedButton(
               onPressed: () {
-                showMessagePopUp(context, 'BONSOIR', 'NON', 'ffffff');
+                showMessagePopUp(context, 'BONSOIR', 'NON', Colors.white54);
               },
               child: Text('Test'),
             ),
