@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:IFTLZ/connection/disconnect_in_api.dart';
 import 'package:IFTLZ/views/AddSong.dart';
 import 'package:IFTLZ/views/connection/sign_in_page.dart';
+import 'package:IFTLZ/views/result_page.dart';
 import 'package:flutter/material.dart';
 import 'package:IFTLZ/model/global_object.dart';
 import 'package:IFTLZ/model/global_account.dart';
@@ -60,6 +61,10 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
       _animationController.stop();
       setState(() {
         _isSearching = false;
+        Navigator.push(context, MaterialPageRoute(
+            builder: (context) =>
+            const ResultPage()
+        ));
       });
     });
   }

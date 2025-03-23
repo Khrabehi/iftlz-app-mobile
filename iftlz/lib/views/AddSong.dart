@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
 
-class AddSongPage extends StatelessWidget {
+class AddSongPage extends StatefulWidget {
   const AddSongPage({Key? key}) : super(key: key);
+
+  @override
+  AddSongPageState createState() => AddSongPageState();
+}
+
+
+class AddSongPageState extends State<AddSongPage> {
 
   @override
   Widget build(BuildContext context) {

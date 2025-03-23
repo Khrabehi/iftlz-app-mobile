@@ -67,6 +67,7 @@ flutter:
   assets :
     - assets/background.jpg
     - assets/logo.png
+    - assets/cover.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
