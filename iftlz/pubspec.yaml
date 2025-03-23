@@ -29,3 +29,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/background.jpg
+    - assets/logo.png
+    - assets/cover.jpeg
+    - assets/cover1.jpg
+    - assets/cover2.jpg

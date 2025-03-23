@@ -1,5 +1,13 @@
-import 'package:Iftlz/reusable_widget/method/message_pop_up.dart';
+import 'dart:async';
+import 'package:IFTLZ/connection/disconnect_in_api.dart';
+import 'package:IFTLZ/views/AddSong.dart';
+import 'package:IFTLZ/views/connection/sign_in_page.dart';
+import 'package:IFTLZ/views/history_page.dart';
+import 'package:IFTLZ/views/result_page.dart';
 import 'package:flutter/material.dart';
+import 'package:IFTLZ/model/global_object.dart';
+import 'package:IFTLZ/model/global_account.dart';
+import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -8,34 +16,223 @@ class HomeScreen extends StatefulWidget {
   HomeScreenState createState() => HomeScreenState();
 }
 
-class HomeScreenState extends State<HomeScreen> {
+late GlobalObject object;
+late AccountGlobal account;
+
+class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+
+  bool _isSearching = false; // Animation toggle
+  double _buttonSize = 100.0; // Taille de base du bouton
+
+  late AnimationController _animationController;
+  late Animation<double> _breathingAnimation;
 
   @override
   void initState() {
     super.initState();
+    object = Provider.of<GlobalObject>(context, listen: false);
+    account = Provider.of<AccountGlobal>(context, listen: false);
+
+    // Initialisation de l'animation controller
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 1), // Durée d'un cycle
+    )..addListener(() {
+      setState(() {});
+    });
+
+    _breathingAnimation = Tween<double>(begin: 1.0, end: 1.2).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  void _startBreathingAnimation() {
+    setState(() {
+      _isSearching = true;
+    });
+    _animationController.repeat(reverse: true); // Boucle animée
+
+    Timer(const Duration(seconds: 3), () {
+      _animationController.stop();
+      setState(() {
+        _isSearching = false;
+        Navigator.push(context, MaterialPageRoute(
+            builder: (context) =>
+            const ResultPage()
+        ));
+      });
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Home Screen'),
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('Welcome to the Home Screen!'),
-            ElevatedButton(
-              onPressed: () {
-                showMessagePopUp(context, 'BONSOIR', 'NON', Colors.white54);
-              },
-              child: Text('Test'),
+      extendBodyBehindAppBar: true,
+      body: Stack(
+        children: [
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFFBA3D2C), Color(0xFFFF9944)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
             ),
-          ],
-        ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
+              child: Column(
+                children: [
+                  // Ligne d'icônes
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      IconButton(
+                        icon: Icon(Icons.settings, color: Colors.white),
+                        onPressed: () {
+                          _showAccountMenu(context);
+                        },
+                      ),
+                      IconButton(
+                        icon: Icon(
+                          object.alreadyConnected ? Icons.logout : Icons.account_circle,
+                          color: Colors.white,
+                        ),
+                        onPressed: () {
+                          if (object.alreadyConnected) {
+                            disconnectInApi(account.pseudo);
+                          }
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const SignInScreen(signupInfo: "Connexion : "),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                  const Spacer(),
+
+                  // Logo de l'application
+                  Center(
+                    child: Image.asset(
+                      'assets/logo.png',
+                      width: 400,
+                      height: 400,
+                    ),
+                  ),
+
+                  // Bouton stylisé avec une loupe + animation breathing
+                  GestureDetector(
+                    onTap: () {
+                      _startBreathingAnimation();
+                      // Tu peux lancer ta logique de recherche ici
+                    },
+                    child: Transform.scale(
+                      scale: _isSearching ? _breathingAnimation.value : 1.0,
+                      child: Container(
+                        width: _buttonSize,
+                        height: _buttonSize,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black,
+                              blurRadius: 10,
+                              spreadRadius: 2,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.search,
+                          color: Colors.black87,
+                          size: 40,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Texte en dessous du bouton
+                  const Text(
+                    'Vous avez zappé ? Lancez une recherche !',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w300,
+                      shadows: [
+                        Shadow(
+                          blurRadius: 10.0,
+                          color: Colors.black87,
+                          offset: Offset(2.0, 2.0),
+                        ),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+
+                  const Spacer(),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
+  }
 
+  void _showAccountMenu(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+      ),
+      builder: (BuildContext context) {
+        return Container(
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 10),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.history, color: Colors.black),
+                title: const Text('Historique'),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const HistoryPage(),
+                    ),
+                  );
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.library_music, color: Colors.black),
+                title: const Text('Ajouter musique'),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const AddSongPage(),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }
