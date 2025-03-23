@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:IFTLZ/connection/disconnect_in_api.dart';
 import 'package:IFTLZ/views/AddSong.dart';
 import 'package:IFTLZ/views/connection/sign_in_page.dart';
+import 'package:IFTLZ/views/history_page.dart';
 import 'package:IFTLZ/views/result_page.dart';
 import 'package:flutter/material.dart';
 import 'package:IFTLZ/model/global_object.dart';
@@ -208,8 +209,12 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
                 leading: const Icon(Icons.history, color: Colors.black),
                 title: const Text('Historique'),
                 onTap: () {
-                  Navigator.pop(context);
-                  print('Historique');
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const HistoryPage(),
+                    ),
+                  );
                 },
               ),
               ListTile(
