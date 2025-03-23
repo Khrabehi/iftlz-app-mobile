@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:IFTLZ/connection/disconnect_in_api.dart';
 import 'package:IFTLZ/views/AddSong.dart';
 import 'package:IFTLZ/views/connection/sign_in_page.dart';
@@ -16,88 +17,149 @@ class HomeScreen extends StatefulWidget {
 late GlobalObject object;
 late AccountGlobal account;
 
-class HomeScreenState extends State<HomeScreen> {
+class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
 
+  bool _isSearching = false; // Animation toggle
+  double _buttonSize = 100.0; // Taille de base du bouton
+
+  late AnimationController _animationController;
+  late Animation<double> _breathingAnimation;
 
   @override
   void initState() {
     super.initState();
     object = Provider.of<GlobalObject>(context, listen: false);
     account = Provider.of<AccountGlobal>(context, listen: false);
+
+    // Initialisation de l'animation controller
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 1), // Durée d'un cycle
+    )..addListener(() {
+      setState(() {});
+    });
+
+    _breathingAnimation = Tween<double>(begin: 1.0, end: 1.2).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  void _startBreathingAnimation() {
+    setState(() {
+      _isSearching = true;
+    });
+    _animationController.repeat(reverse: true); // Boucle animée
+
+    Timer(const Duration(seconds: 3), () {
+      _animationController.stop();
+      setState(() {
+        _isSearching = false;
+      });
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // On met extendBodyBehindAppBar à true si on veut que l'image de fond soit full screen
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          // Image de fond
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFFBA3D2C), Color(0xFFFF9944)], // Couleurs proches de ta maquette
+                colors: [Color(0xFFBA3D2C), Color(0xFFFF9944)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
             ),
           ),
-          // Contenu de la page avec des marges internes
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
               child: Column(
                 children: [
-                  // Ligne du haut avec les icônes
+                  // Ligne d'icônes
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       IconButton(
                         icon: Icon(Icons.settings, color: Colors.white),
                         onPressed: () {
-                          // Action pour ouvrir les réglages
+                          _showAccountMenu(context);
                         },
                       ),
                       IconButton(
-                        icon: Icon(Icons.account_circle, color: Colors.white),
+                        icon: Icon(
+                          object.alreadyConnected ? Icons.logout : Icons.account_circle,
+                          color: Colors.white,
+                        ),
                         onPressed: () {
-                          // Action pour ouvrir le profil
-                          _showAccountMenu(context);
+                          if (object.alreadyConnected) {
+                            disconnectInApi(account.pseudo);
+                          }
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const SignInScreen(signupInfo: "Connexion : "),
+                            ),
+                          );
                         },
                       ),
                     ],
                   ),
-                  Spacer(),
+                  const Spacer(),
+
                   // Logo de l'application
                   Center(
                     child: Image.asset(
-                      'assets/logo.png', // Remplace par le chemin de ton logo
+                      'assets/logo.png',
                       width: 400,
                       height: 400,
                     ),
                   ),
-                  // Bouton stylisé avec une loupe
-                  ElevatedButton(
-                    onPressed: () {
-                      // Action à déclencher
+
+                  // Bouton stylisé avec une loupe + animation breathing
+                  GestureDetector(
+                    onTap: () {
+                      _startBreathingAnimation();
+                      // Tu peux lancer ta logique de recherche ici
                     },
-                    style: ElevatedButton.styleFrom(
-                      shape: CircleBorder(),
-                      padding: EdgeInsets.all(30),
-                      backgroundColor: Colors.white, // Couleur du bouton
-                      shadowColor: Colors.black,
-                      elevation: 10,
-                    ),
-                    child: Icon(
-                      Icons.search, // Ou Icons.search si tu préfères
-                      color: Colors.black87,
-                      size: 40,
+                    child: Transform.scale(
+                      scale: _isSearching ? _breathingAnimation.value : 1.0,
+                      child: Container(
+                        width: _buttonSize,
+                        height: _buttonSize,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black,
+                              blurRadius: 10,
+                              spreadRadius: 2,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.search,
+                          color: Colors.black87,
+                          size: 40,
+                        ),
+                      ),
                     ),
                   ),
-                  SizedBox(height: 20),
-                  // Petit texte en dessous du bouton
-                  Text(
+
+                  const SizedBox(height: 20),
+
+                  // Texte en dessous du bouton
+                  const Text(
                     'Vous avez zappé ? Lancez une recherche !',
                     style: TextStyle(
                       color: Colors.white,
@@ -113,7 +175,8 @@ class HomeScreenState extends State<HomeScreen> {
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  Spacer(),
+
+                  const Spacer(),
                 ],
               ),
             ),
@@ -127,7 +190,7 @@ class HomeScreenState extends State<HomeScreen> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
       ),
       builder: (BuildContext context) {
@@ -137,39 +200,21 @@ class HomeScreenState extends State<HomeScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: Icon(object.alreadyConnected ? Icons.logout : Icons.login, color: Colors.black),
-                title: Text(object.alreadyConnected ? 'Se déconnecter' : 'Se connecter'),
-                onTap: () {
-                  if(object.alreadyConnected){
-                    disconnectInApi(account.pseudo);
-                  }
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                      const SignInScreen(signupInfo: "Connexion : "),
-                    ),
-                  );
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.history, color: Colors.black),
-                title: Text('Historique'),
+                leading: const Icon(Icons.history, color: Colors.black),
+                title: const Text('Historique'),
                 onTap: () {
                   Navigator.pop(context);
-                  // Action pour afficher l'historique
                   print('Historique');
                 },
               ),
               ListTile(
-                leading: Icon(Icons.library_music, color: Colors.black),
-                title: Text('Ajouter musique'),
+                leading: const Icon(Icons.library_music, color: Colors.black),
+                title: const Text('Ajouter musique'),
                 onTap: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) =>
-                      const AddSongPage(),
+                      builder: (context) => const AddSongPage(),
                     ),
                   );
                 },
@@ -180,5 +225,4 @@ class HomeScreenState extends State<HomeScreen> {
       },
     );
   }
-
 }

@@ -2,6 +2,7 @@ import 'package:IFTLZ/model/global_account.dart';
 import 'package:IFTLZ/model/global_object.dart';
 import 'package:IFTLZ/reusable_widget/method/http_override.dart';
 import 'package:IFTLZ/views/connection/sign_in_page.dart';
+import 'package:IFTLZ/views/home.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'dart:io';
@@ -31,7 +32,7 @@ class IFTLZ extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
       ),
-      home: const SignInScreen(signupInfo: "Connexion :"),
+      home: const HomeScreen(),
       debugShowCheckedModeBanner: false,
     );
   }
