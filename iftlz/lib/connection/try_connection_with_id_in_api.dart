@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:IFTLZ/views/home.dart';
+import 'package:Iftlz/views/home.dart';
 import 'package:http/http.dart' as http;
 
 Future<List<dynamic>> tryConnectionWithSession(String id, String pseudo, String idComputer) async {

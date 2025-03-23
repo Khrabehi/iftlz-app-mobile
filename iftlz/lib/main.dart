@@ -1,7 +1,7 @@
 import 'package:Iftlz/model/global_account.dart';
 import 'package:Iftlz/model/global_object.dart';
 import 'package:Iftlz/reusable_widget/method/http_override.dart';
-import 'package:Iftlz/views/connection/sign_in_page.dart';
+import 'package:Iftlz/views/home.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'dart:io';

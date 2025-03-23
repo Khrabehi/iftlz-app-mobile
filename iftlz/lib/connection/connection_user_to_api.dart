@@ -1,5 +1,5 @@
 import 'dart:math';
-import 'package:IFTLZ/views/home.dart';
+import 'package:Iftlz/views/home.dart';
 import 'package:crypto/crypto.dart';
 import 'package:Iftlz/model/global_object.dart';
 import 'package:Iftlz/reusable_widget/method/session_managing.dart';

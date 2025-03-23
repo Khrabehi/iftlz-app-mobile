@@ -1,12 +1,12 @@
 import 'dart:async';
-import 'package:IFTLZ/connection/disconnect_in_api.dart';
-import 'package:IFTLZ/views/AddSong.dart';
-import 'package:IFTLZ/views/connection/sign_in_page.dart';
-import 'package:IFTLZ/views/history_page.dart';
-import 'package:IFTLZ/views/result_page.dart';
+import 'package:Iftlz/connection/disconnect_in_api.dart';
+import 'package:Iftlz/views/AddSong.dart';
+import 'package:Iftlz/views/connection/sign_in_page.dart';
+import 'package:Iftlz/views/history_page.dart';
+import 'package:Iftlz/views/result_page.dart';
 import 'package:flutter/material.dart';
-import 'package:IFTLZ/model/global_object.dart';
-import 'package:IFTLZ/model/global_account.dart';
+import 'package:Iftlz/model/global_object.dart';
+import 'package:Iftlz/model/global_account.dart';
 import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
