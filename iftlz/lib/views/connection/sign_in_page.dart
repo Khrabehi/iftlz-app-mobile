@@ -1,6 +1,8 @@
 import 'dart:developer' as console;
 
 import 'package:Iftlz/connection/disconnect_in_api.dart';
+import 'package:Iftlz/reusable_widget/widget/button.dart';
+import 'package:Iftlz/reusable_widget/widget/text_field.dart';
 import 'package:Iftlz/views/connection/sign_up_page.dart';
 import 'package:Iftlz/views/home.dart';
 import 'package:flutter/foundation.dart';
@@ -75,7 +77,7 @@ class SignInScreenState extends State<SignInScreen> {
     return Scaffold(
       body: Container(
         width: double.infinity,
-        height: double.infinity, // 👈 S'assurer qu'il prend tout l'espace
+        height: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             colors: [Color(0xFFBA3D2C), Color(0xFFFF9944)],
@@ -83,7 +85,7 @@ class SignInScreenState extends State<SignInScreen> {
             end: Alignment.bottomRight,
           ),
         ),
-        child: SafeArea( // 👈 Ajout du SafeArea pour éviter les notch etc.
+        child: SafeArea(
           child: Stack(
             children: [
               // Back Arrow
@@ -121,7 +123,7 @@ class SignInScreenState extends State<SignInScreen> {
                         SizedBox(height: screenHeight * 0.04),
 
                         // Champ pseudo
-                        _buildTextField(
+                        usableTextField(
                           controller: _pseudoTextController,
                           hintText: "Entrez votre pseudo",
                           icon: Icons.person_outline,
@@ -131,7 +133,7 @@ class SignInScreenState extends State<SignInScreen> {
                         SizedBox(height: screenHeight * 0.02),
 
                         // Champ mot de passe
-                        _buildTextField(
+                        usableTextField(
                           controller: _passwordTextController,
                           hintText: "Entrez votre mot de passe",
                           icon: Icons.lock_outline,
@@ -191,10 +193,10 @@ class SignInScreenState extends State<SignInScreen> {
                         SizedBox(height: screenHeight * 0.01),
 
                         // Bouton Inscription
-                        _buildButton(
+                        CustomButton(
                           text: "Inscription",
                           width: screenWidth * 0.5,
-                          onPressed: () {
+                          onTap: () {
                             Navigator.push(context, MaterialPageRoute(builder: (context) => const SignUpScreen()));
                           },
                         ),
@@ -202,10 +204,10 @@ class SignInScreenState extends State<SignInScreen> {
                         SizedBox(height: screenHeight * 0.02),
 
                         // Bouton de connexion
-                        _buildButton(
+                        CustomButton(
                           text: "Se connecter",
                           width: screenWidth * 0.7,
-                          onPressed: () async {
+                          onTap: () async {
                             try {
                               if (_pseudoTextController.text.isEmpty) {
                                 showMessagePopUp(context, "Pseudo manquant", "Veuillez rentrer votre pseudo", Colors.white54);
@@ -288,61 +290,6 @@ class SignInScreenState extends State<SignInScreen> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  // Champ de texte stylisé
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String hintText,
-    required IconData icon,
-    bool obscureText = false,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white24),
-      ),
-      child: TextField(
-        controller: controller,
-        obscureText: obscureText,
-        style: const TextStyle(color: Colors.white),
-        decoration: InputDecoration(
-          hintText: hintText,
-          hintStyle: const TextStyle(color: Colors.white70),
-          prefixIcon: Icon(icon, color: Colors.white70),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
-        ),
-      ),
-    );
-  }
-
-  // Bouton stylisé
-  Widget _buildButton({
-    required String text,
-    required double width,
-    required VoidCallback onPressed,
-  }) {
-    return SizedBox(
-      width: width,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          backgroundColor: const Color(0xFFBA3D2C),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: Colors.black54),
-          ),
-          elevation: 4,
-        ),
-        onPressed: onPressed,
-        child: Text(
-          text,
-          style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
         ),
       ),
     );

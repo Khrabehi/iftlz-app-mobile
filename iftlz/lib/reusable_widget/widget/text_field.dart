@@ -1,39 +1,65 @@
 import 'package:flutter/material.dart';
 
-Widget usableTextField(String text, IconData icon, bool isPasswordType,
-    TextEditingController controller, bool isReadOnly, Color fieldColor, double width, double height) {
+Widget usableTextField({
+  required TextEditingController controller,
+  required String hintText,
+  required IconData icon,
+  bool obscureText = false,
+  bool isReadOnly = false,
+  Color fieldColor = const Color.fromRGBO(255, 255, 255, 0.15),
+  double width = double.infinity,
+  double height = 60,
+}) {
   return SizedBox(
     width: width,
     height: height,
     child: TextField(
       controller: controller,
-      obscureText: isPasswordType,
-      enableSuggestions: !isPasswordType,
-      autocorrect: !isPasswordType,
+      obscureText: obscureText,
+      enableSuggestions: !obscureText,
+      autocorrect: !obscureText,
       readOnly: isReadOnly,
-      cursorColor: Colors.black,
-      style: TextStyle(color: Colors.black),
+      cursorColor: Colors.white,
+      style: const TextStyle(color: Colors.white),
+
       decoration: InputDecoration(
         prefixIcon: Icon(
           icon,
-          color: Colors.black,
+          color: Colors.white70,
         ),
-        labelText: text,
+
+        labelText: hintText,
         labelStyle: TextStyle(
-            color: Colors.black,
-            fontSize: height*0.3
+          color: Colors.white70,
+          fontSize: height * 0.3,
         ),
+
         filled: true,
-        floatingLabelBehavior: FloatingLabelBehavior.never,
         fillColor: fieldColor,
+        floatingLabelBehavior: FloatingLabelBehavior.never,
+
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20.0),
-          borderSide: const BorderSide(width: 2, color: Colors.purple),
+          borderRadius: BorderRadius.circular(12.0),
+          borderSide: const BorderSide(width: 2, color: Colors.white24),
         ),
+
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.0),
+          borderSide: const BorderSide(width: 2, color: Colors.white24),
+        ),
+
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.0),
+          borderSide: const BorderSide(width: 2, color: Colors.white),
+        ),
+
+        contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
       ),
-      keyboardType: isPasswordType
+
+      keyboardType: obscureText
           ? TextInputType.visiblePassword
           : TextInputType.emailAddress,
     ),
   );
 }
+
