@@ -24,10 +24,11 @@ class SignUpScreenState extends State<SignUpScreen> {
     double screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage("assets/background.jpg"),
-            fit: BoxFit.fill,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFFBA3D2C), Color(0xFFFF9944)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
         ),
         child: Stack(
@@ -77,7 +78,7 @@ class SignUpScreenState extends State<SignUpScreen> {
                               ),
                               TextButton(
                                 style: ButtonStyle(
-                                  backgroundColor: WidgetStateProperty.all<Color>(Colors.purple),
+                                  backgroundColor: WidgetStateProperty.all<Color>(const Color(0xFFBA3D2C)),
                                   minimumSize: WidgetStateProperty.all<Size>(Size(screenWidth*0.6, screenHeight*0.07)),
                                   maximumSize: WidgetStateProperty.all<Size>(Size(screenWidth*0.6, screenHeight*0.07)),
                                   side: WidgetStateProperty.all(
