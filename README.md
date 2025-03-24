@@ -1,4 +1,23 @@
-# IFTLZ
+<div align = center>
+
+<img src="iftlz/assets/logo.png" width="50%" alt="logo">
+
+</div>
+
+
+
+
+<div align = center>
+
+
+# **IFTLZ**
+![GitLab](https://img.shields.io/badge/gitlab-%23181717.svg?style=for-the-badge&logo=gitlab&logoColor=white)
+![Flutter](https://img.shields.io/badge/Flutter-%2302569B.svg?style=for-the-badge&logo=Flutter&logoColor=white)
+![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![Android Studio](https://img.shields.io/badge/android%20studio-346ac1?style=for-the-badge&logo=android%20studio&logoColor=white)
+![iOS](https://img.shields.io/badge/iOS-000000?style=for-the-badge&logo=ios&logoColor=white)
+![Dart](https://img.shields.io/badge/dart-%230175C2.svg?style=for-the-badge&logo=dart&logoColor=white)
+</div>
 
 Bienvenue sur le dépôt Git de **IFTLZ**, un projet académique réalisé dans le cadre de la **SAE du 6ème semestre** à l'**ISIMA** de Clermont-Ferrand.
 
@@ -45,7 +64,23 @@ Le projet se compose de deux grandes parties :
 
 ## 📚 Auteurs et contributeurs
 
-- Khalis Rabehi 
-- Metteo Fernandes 
-- Dorian Hodin 
-- Komlan Armand Amedewou
+- Khalis RABEHI : khalis.rabehi@etu.uca.fr
+- Armand AMEDEWOU : komlan.amedewou@etu.uca.fr
+- Matteo FERNANDES : matteo.fernandes2@etu.uca.fr
+- Dorian HODIN : dorian.hodin@etu.uca.fr
+
+
+<div align="center">
+<a href = "https://gitlab.isima.fr/khrabehi">
+<img src="https://gitlab.isima.fr/uploads/-/system/user/avatar/2092/avatar.png?width=192" width="50" >
+</a>
+<a href = "https://gitlab.isima.fr/koamedewou">
+<img src="https://secure.gravatar.com/avatar/57598ced81ec0cc60ea17a98545092610c5fcb9c4a6b0958bad2a2541ba65560?s=384&d=identicon" width="50" >
+</a>
+<a href = "https://gitlab.isima.fr/mafernande36">
+<img src="https://gitlab.isima.fr/uploads/-/system/user/avatar/2080/avatar.png?width=192" width="50" >
+</a>
+<a href = "https://gitlab.isima.fr/dohodin">
+<img src="https://gitlab.isima.fr/uploads/-/system/user/avatar/2202/avatar.png?width=192" width="50" >
+</a>
+</div>
