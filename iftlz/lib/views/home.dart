@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:Iftlz/connection/disconnect_in_api.dart';
 import 'package:Iftlz/connection/init_connection.dart';
 import 'package:Iftlz/views/add_song.dart';
@@ -8,6 +9,9 @@ import 'package:Iftlz/views/result_page.dart';
 import 'package:flutter/material.dart';
 import 'package:Iftlz/model/global_object.dart';
 import 'package:Iftlz/model/global_account.dart';
+import 'package:flutter_sound/flutter_sound.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -54,23 +58,55 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
     super.dispose();
   }
 
-  void _startBreathingAnimation() {
+  void _startBreathingAnimation() async {
+    final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
+    bool _isRecording = false;
+    String? _filePath;
+
+    // Demander la permission du micro
+    var status = await Permission.microphone.request();
+    if (status != PermissionStatus.granted) {
+      print("Permission refusée !");
+      return;
+    }
+
+    // Obtenir un chemin de fichier temporaire
+    final tempDir = await getApplicationDocumentsDirectory();
+    _filePath = "${tempDir.path}/recorded_audio.aac";
+
+    // Initialiser et démarrer l'enregistrement
+    await _recorder.openRecorder();
+    await _recorder.startRecorder(
+      toFile: _filePath,
+      codec: Codec.aacADTS,
+    );
+    _isRecording = true;
+
+    // Lancer l'animation
     setState(() {
       _isSearching = true;
     });
-    _animationController.repeat(reverse: true); // Boucle animée
+    _animationController.repeat(reverse: true);
 
-    Timer(const Duration(seconds: 3), () {
+    // Attendre 10 secondes
+    Timer(const Duration(seconds: 10), () async {
+      if (_isRecording) {
+        await _recorder.stopRecorder();
+        await _recorder.closeRecorder();
+        _isRecording = false;
+        print("Enregistrement terminé : $_filePath");
+      }
+
       _animationController.stop();
       setState(() {
         _isSearching = false;
         Navigator.push(context, MaterialPageRoute(
-            builder: (context) =>
-            const ResultPage()
+          builder: (context) => ResultPage(),
         ));
       });
     });
   }
+
 
   @override
   Widget build(BuildContext context) {
