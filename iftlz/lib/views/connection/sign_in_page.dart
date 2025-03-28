@@ -9,11 +9,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:Iftlz/connection/connection_user_to_api.dart';
 import 'package:provider/provider.dart';
-import 'package:Iftlz/connection/try_connection_with_id_in_api.dart';
 import 'package:Iftlz/model/global_account.dart';
 import 'package:Iftlz/model/global_object.dart';
 import 'package:Iftlz/reusable_widget/method/message_pop_up.dart';
-import 'package:Iftlz/reusable_widget/method/session_managing.dart';
+import 'package:Iftlz/connection/init_connection.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key, required this.signupInfo});
@@ -37,31 +36,7 @@ class SignInScreenState extends State<SignInScreen> {
     object = Provider.of<GlobalObject>(context, listen: false);
 
     try {
-      getItemSession("id").then((result1) async {
-        if (result1 != null) {
-          String id = result1;
-          getItemSession("pseudo").then((result2) async {
-            if (result2 != null) {
-              String? pseudo = result2;
-              getItemSession("idComputer").then((result3) async {
-                if (result3 != null) {
-                  String? idComputer = result3.toString();
-                  if (pseudo!.isNotEmpty && idComputer.isNotEmpty) {
-                    tryConnectionWithSession(id, pseudo, idComputer).then((List<dynamic> myList) {
-                      if (myList[0]) {
-                        if (context.mounted) {
-                          user.updateAccount(myList[1], myList[2]);
-                          Navigator.push(context, MaterialPageRoute(builder: (context) => const HomeScreen()));
-                        }
-                      }
-                    });
-                  }
-                }
-              });
-            }
-          });
-        }
-      });
+      initConnection(user, object, context);
     } catch (e) {
       if (kDebugMode) {
         print(e.toString());
@@ -216,7 +191,7 @@ class SignInScreenState extends State<SignInScreen> {
                               } else if (_passwordTextController.text.length < 6) {
                                 showMessagePopUp(context, "Mot de passe incorrect", "Veuillez rentrer correctement votre mot de passe", Colors.white54);
                               } else {
-                                connectingUserToApi(_pseudoTextController.text, _passwordTextController.text, _isStayLoggedIn, context).then((List<dynamic> myList) {
+                                connectingUserToApi(_pseudoTextController.text, _passwordTextController.text, _isStayLoggedIn, context, object).then((List<dynamic> myList) {
                                   console.log(myList.toString());
                                   if (myList[0] == "OK") {
                                     if (context.mounted) {

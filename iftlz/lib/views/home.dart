@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:Iftlz/connection/disconnect_in_api.dart';
-import 'package:Iftlz/views/AddSong.dart';
+import 'package:Iftlz/connection/init_connection.dart';
+import 'package:Iftlz/views/add_song.dart';
 import 'package:Iftlz/views/connection/sign_in_page.dart';
 import 'package:Iftlz/views/history_page.dart';
 import 'package:Iftlz/views/result_page.dart';
@@ -16,23 +17,24 @@ class HomeScreen extends StatefulWidget {
   HomeScreenState createState() => HomeScreenState();
 }
 
-late GlobalObject object;
-late AccountGlobal account;
-
 class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
 
   bool _isSearching = false; // Animation toggle
-  double _buttonSize = 100.0; // Taille de base du bouton
+  final double _buttonSize = 100.0; // Taille de base du bouton
 
   late AnimationController _animationController;
   late Animation<double> _breathingAnimation;
+  late GlobalObject object;
+  late AccountGlobal account;
 
   @override
   void initState() {
     super.initState();
     object = Provider.of<GlobalObject>(context, listen: false);
     account = Provider.of<AccountGlobal>(context, listen: false);
-
+    if(!object.alreadyConnected){
+      initConnection(account, object, context);
+    }
     // Initialisation de l'animation controller
     _animationController = AnimationController(
       vsync: this,
@@ -72,6 +74,7 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
 
   @override
   Widget build(BuildContext context) {
+    double screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
       extendBodyBehindAppBar: true,
       body: Stack(
@@ -125,8 +128,7 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
                   Center(
                     child: Image.asset(
                       'assets/logo.png',
-                      width: 400,
-                      height: 400,
+                      width: screenWidth*0.8,
                     ),
                   ),
 

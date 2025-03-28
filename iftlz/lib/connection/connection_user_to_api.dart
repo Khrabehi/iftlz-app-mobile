@@ -1,5 +1,4 @@
 import 'dart:math';
-import 'package:Iftlz/views/home.dart';
 import 'package:crypto/crypto.dart';
 import 'package:Iftlz/model/global_object.dart';
 import 'package:Iftlz/reusable_widget/method/session_managing.dart';
@@ -9,7 +8,7 @@ import 'dart:convert';
 import 'dart:async';
 import 'package:provider/provider.dart';
 
-Future<List<dynamic>> connectingUserToApi(String pseudo, String password, bool stayConnected, BuildContext context) async {
+Future<List<dynamic>> connectingUserToApi(String pseudo, String password, bool stayConnected, BuildContext context, GlobalObject object) async {
   List<dynamic> result = [];
   late Map<String, String> requestBody;
   try {
