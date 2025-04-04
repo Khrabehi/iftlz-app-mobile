@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:Iftlz/connection/disconnect_in_api.dart';
 import 'package:Iftlz/connection/init_connection.dart';
 import 'package:Iftlz/views/add_song.dart';
+import 'package:Iftlz/views/audio_player_page.dart';
 import 'package:Iftlz/views/connection/sign_in_page.dart';
 import 'package:Iftlz/views/history_page.dart';
 import 'package:Iftlz/views/result_page.dart';
@@ -101,7 +102,7 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
       setState(() {
         _isSearching = false;
         Navigator.push(context, MaterialPageRoute(
-          builder: (context) => ResultPage(),
+          builder: (context) => AudioPlayerPage(filePath: _filePath!),
         ));
       });
     });
