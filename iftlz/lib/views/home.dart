@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:Iftlz/connection/ServerManager.dart';
 import 'package:Iftlz/connection/disconnect_in_api.dart';
 import 'package:Iftlz/connection/init_connection.dart';
 import 'package:Iftlz/views/add_song.dart';
@@ -32,6 +33,11 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
   late GlobalObject object;
   late AccountGlobal account;
 
+  //Gestion du record
+  final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
+  bool _isRecording = false;
+  File? _audioFile;
+
   @override
   void initState() {
     super.initState();
@@ -59,55 +65,74 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
     super.dispose();
   }
 
-  void _startBreathingAnimation() async {
-    final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
-    bool _isRecording = false;
-    String? _filePath;
+  void _startRecording() async {
+    // Demander les permissions pour le microphone et le stockage
+    var micStatus = await Permission.microphone.request();
+    var storageStatus = await Permission.storage.request();
 
-    // Demander la permission du micro
-    var status = await Permission.microphone.request();
-    if (status != PermissionStatus.granted) {
-      print("Permission refusée !");
+    if (micStatus != PermissionStatus.granted || storageStatus != PermissionStatus.granted) {
+      print("Permissions refusées !");
       return;
     }
 
     // Obtenir un chemin de fichier temporaire
-    final tempDir = await getApplicationDocumentsDirectory();
-    _filePath = "${tempDir.path}/recorded_audio.aac";
+    final tempDir = await getTemporaryDirectory();
+    String filePath = "${tempDir.path}/recorded_audio.aac"; // Format AAC compatible
 
-    // Initialiser et démarrer l'enregistrement
-    await _recorder.openRecorder();
-    await _recorder.startRecorder(
-      toFile: _filePath,
-      codec: Codec.aacADTS,
-    );
-    _isRecording = true;
+    _audioFile = File(filePath);
 
-    // Lancer l'animation
-    setState(() {
-      _isSearching = true;
-    });
-    _animationController.repeat(reverse: true);
+    try {
+      // Lancer l'enregistrement
+      await _recorder.openRecorder();
+      await _recorder.startRecorder(
+        toFile: filePath,
+        codec: Codec.aacADTS,
+      );
 
-    // Attendre 10 secondes
-    Timer(const Duration(seconds: 10), () async {
-      if (_isRecording) {
-        await _recorder.stopRecorder();
-        await _recorder.closeRecorder();
-        _isRecording = false;
-        print("Enregistrement terminé : $_filePath");
-      }
+      setState(() {
+        _isRecording = true;
+        _animationController.repeat(reverse: true); // Lancer l'animation de respiration
+      });
 
-      _animationController.stop();
+      // Arrêter après 10 secondes
+      Future.delayed(const Duration(seconds: 10), () async {
+        if (_isRecording) {
+          await _recorder.stopRecorder();
+          await _recorder.closeRecorder();
+          _isRecording = false;
+
+          setState(() {
+            _animationController.stop(); // Arrêter l'animation
+          });
+
+          print("Enregistrement terminé: $filePath");
+
+          // Envoyer le fichier audio au serveur après l'enregistrement
+          ServerManager().sendAudioFile(_audioFile!).then((response) {
+            print("Réponse du serveur: $response");
+
+            // Naviguer vers la page des résultats
+            if (mounted) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => ResultPage()),
+              );
+            }
+          }).catchError((error) {
+            print("Erreur: $error");
+          });
+        }
+      });
+    } catch (e) {
+      print("Erreur lors de l'enregistrement: $e");
       setState(() {
         _isSearching = false;
         Navigator.push(context, MaterialPageRoute(
           builder: (context) => AudioPlayerPage(filePath: _filePath!),
         ));
       });
-    });
+    }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -172,7 +197,7 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
                   // Bouton stylisé avec une loupe + animation breathing
                   GestureDetector(
                     onTap: () {
-                      _startBreathingAnimation();
+                      _startRecording();
                       // Tu peux lancer ta logique de recherche ici
                     },
                     child: Transform.scale(
