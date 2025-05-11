@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 class ServerManager {
-  final String _baseUrl = "http://srv-mafernande36.local.isima.fr:8000"; // Remplace par ton URL
+  final String _baseUrl = "https://iftlzaudio.hodindorian.com"; // Remplace par ton URL
 
   /// Envoie un fichier audio au serveur et retourne la réponse.
   Future<String> sendAudioFile(File audioFile) async {

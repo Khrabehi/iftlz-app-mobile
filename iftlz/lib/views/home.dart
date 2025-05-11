@@ -68,9 +68,8 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
   void _startRecording() async {
     // Demander les permissions pour le microphone et le stockage
     var micStatus = await Permission.microphone.request();
-    var storageStatus = await Permission.storage.request();
 
-    if (micStatus != PermissionStatus.granted || storageStatus != PermissionStatus.granted) {
+    if (micStatus != PermissionStatus.granted) {
       print("Permissions refusées !");
       return;
     }
@@ -128,7 +127,7 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
       setState(() {
         _isSearching = false;
         Navigator.push(context, MaterialPageRoute(
-          builder: (context) => AudioPlayerPage(filePath: _filePath!),
+          builder: (context) => AudioPlayerPage(filePath: filePath),
         ));
       });
     }

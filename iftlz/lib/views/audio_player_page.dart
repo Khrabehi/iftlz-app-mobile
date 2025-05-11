@@ -3,6 +3,10 @@ import 'package:flutter_sound/flutter_sound.dart';
 import 'dart:io';
 import 'dart:async';
 
+/**
+ * Page qui affiche le player du fichier que l'on vient d'enregistrer.
+ * WARNING : CECI EST UNE PAGE DE TEST
+ */
 class AudioPlayerPage extends StatefulWidget {
   final String filePath;
 
