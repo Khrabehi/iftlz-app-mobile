@@ -1,13 +1,19 @@
 import 'dart:async';
+import 'dart:io';
+import 'package:Iftlz/connection/ServerManager.dart';
 import 'package:Iftlz/connection/disconnect_in_api.dart';
 import 'package:Iftlz/connection/init_connection.dart';
 import 'package:Iftlz/views/add_song.dart';
+import 'package:Iftlz/views/audio_player_page.dart';
 import 'package:Iftlz/views/connection/sign_in_page.dart';
 import 'package:Iftlz/views/history_page.dart';
 import 'package:Iftlz/views/result_page.dart';
 import 'package:flutter/material.dart';
 import 'package:Iftlz/model/global_object.dart';
 import 'package:Iftlz/model/global_account.dart';
+import 'package:flutter_sound/flutter_sound.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -26,6 +32,11 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
   late Animation<double> _breathingAnimation;
   late GlobalObject object;
   late AccountGlobal account;
+
+  //Gestion du record
+  final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
+  bool _isRecording = false;
+  File? _audioFile;
 
   @override
   void initState() {
@@ -54,22 +65,75 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
     super.dispose();
   }
 
-  void _startBreathingAnimation() {
-    setState(() {
-      _isSearching = true;
-    });
-    _animationController.repeat(reverse: true); // Boucle animée
+  void _startRecording() async {
+    // Demander les permissions pour le microphone et le stockage
+    var micStatus = await Permission.microphone.request();
 
-    Timer(const Duration(seconds: 3), () {
-      _animationController.stop();
+    if (micStatus != PermissionStatus.granted) {
+      print("Permissions refusées !");
+      return;
+    }
+
+    // Obtenir un chemin de fichier temporaire
+    final tempDir = await getTemporaryDirectory();
+    String filePath = "${tempDir.path}/recorded_audio.aac"; // Format AAC compatible
+
+    _audioFile = File(filePath);
+
+    try {
+      // Lancer l'enregistrement
+      await _recorder.openRecorder();
+      await _recorder.startRecorder(
+        toFile: filePath,
+        codec: Codec.aacADTS,
+      );
+
+      setState(() {
+        _isRecording = true;
+        _animationController.repeat(reverse: true); // Lancer l'animation de respiration
+      });
+
+      // Arrêter après 10 secondes
+      Future.delayed(const Duration(seconds: 10), () async {
+        if (_isRecording) {
+          await _recorder.stopRecorder();
+          await _recorder.closeRecorder();
+          _isRecording = false;
+
+          setState(() {
+            _animationController.stop(); // Arrêter l'animation
+          });
+
+          print("Enregistrement terminé: $filePath");
+
+          if(mounted){
+            AccountGlobal user = Provider.of<AccountGlobal>(context, listen: false);
+            // Envoyer le fichier audio au serveur après l'enregistrement
+            ServerManager().sendAudioFile(_audioFile!, user).then((response) {
+              print("Réponse du serveur: $response");
+
+              // Naviguer vers la page des résultats
+              if (mounted) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => ResultPage()),
+                );
+              }
+            }).catchError((error) {
+              print("Erreur: $error");
+            });
+          }
+        }
+      });
+    } catch (e) {
+      print("Erreur lors de l'enregistrement: $e");
       setState(() {
         _isSearching = false;
         Navigator.push(context, MaterialPageRoute(
-            builder: (context) =>
-            const ResultPage()
+          builder: (context) => AudioPlayerPage(filePath: filePath),
         ));
       });
-    });
+    }
   }
 
   @override
@@ -135,7 +199,7 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
                   // Bouton stylisé avec une loupe + animation breathing
                   GestureDetector(
                     onTap: () {
-                      _startBreathingAnimation();
+                      _startRecording();
                       // Tu peux lancer ta logique de recherche ici
                     },
                     child: Transform.scale(

@@ -19,7 +19,7 @@ void initConnection(AccountGlobal user, GlobalObject object, BuildContext contex
                 tryConnectionWithSession(id, pseudo, idComputer, object).then((List<dynamic> myList) {
                   if (myList[0]) {
                     if (context.mounted) {
-                      user.updateAccount(myList[1], myList[2]);
+                      user.updateAccount(myList[1], myList[2], myList[3]);
                       Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const HomeScreen()));
                     }
                   }
