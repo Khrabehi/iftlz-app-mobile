@@ -106,20 +106,23 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
 
           print("Enregistrement terminé: $filePath");
 
-          // Envoyer le fichier audio au serveur après l'enregistrement
-          ServerManager().sendAudioFile(_audioFile!).then((response) {
-            print("Réponse du serveur: $response");
+          if(mounted){
+            AccountGlobal user = Provider.of<AccountGlobal>(context, listen: false);
+            // Envoyer le fichier audio au serveur après l'enregistrement
+            ServerManager().sendAudioFile(_audioFile!, user).then((response) {
+              print("Réponse du serveur: $response");
 
-            // Naviguer vers la page des résultats
-            if (mounted) {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => ResultPage()),
-              );
-            }
-          }).catchError((error) {
-            print("Erreur: $error");
-          });
+              // Naviguer vers la page des résultats
+              if (mounted) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => ResultPage()),
+                );
+              }
+            }).catchError((error) {
+              print("Erreur: $error");
+            });
+          }
         }
       });
     } catch (e) {

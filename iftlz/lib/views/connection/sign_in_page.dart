@@ -195,7 +195,7 @@ class SignInScreenState extends State<SignInScreen> {
                                   console.log(myList.toString());
                                   if (myList[0] == "OK") {
                                     if (context.mounted) {
-                                      user.updateAccount(myList[1], myList[2]);
+                                      user.updateAccount(myList[1], myList[2], myList[3]);
                                       Navigator.push(context, MaterialPageRoute(builder: (context) => const HomeScreen()));
                                     }
                                   } else if (myList[0] == "no user") {

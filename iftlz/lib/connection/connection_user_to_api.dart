@@ -69,6 +69,7 @@ Future<List<dynamic>> connectingUserToApi(String pseudo, String password, bool s
         result.add("OK");
         result.add(rep['email']);
         result.add(rep['pseudo']);
+        result.add(rep['id']);
         object.alreadyConnected = true;
         return result;
       } else{

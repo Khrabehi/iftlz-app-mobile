@@ -40,6 +40,7 @@ Future<List<dynamic>> tryConnectionWithSession(String id, String pseudo, String 
         result.add(true);
         result.add(rep['email']);
         result.add(rep['pseudo']);
+        result.add(rep['id']);
         object.alreadyConnected = true;
         return result;
       } else {
