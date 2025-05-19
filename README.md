@@ -62,6 +62,9 @@ Le projet se compose de deux grandes parties :
 | Traitement du signal| NumPy, SciPy       |
 | Base de données     | MariaDB            |
 
+Pour plus d'informations sur les technologies et comment les installer, consulter <a href="doc/setup.md">la doc setup.md</a>
+
+
 ## 📚 Auteurs et contributeurs
 
 - Khalis RABEHI : khalis.rabehi@etu.uca.fr
