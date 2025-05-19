@@ -1,32 +1,24 @@
+import 'package:Iftlz/connection/hisotric_api.dart';
+import 'package:Iftlz/model/histoery_item.dart';
 import 'package:flutter/material.dart';
 
 class HistoryPage extends StatefulWidget {
-  const HistoryPage({Key? key}) : super(key: key);
+  final String userId;
+
+  const HistoryPage({Key? key, required this.userId}) : super(key: key);
 
   @override
   HistoryPageState createState() => HistoryPageState();
 }
 
 class HistoryPageState extends State<HistoryPage> {
-  // Liste statique pour l'historique
-  final List<Map<String, String>> history = [
-    {
-      'title': 'Shape of You',
-      'artist': 'Ed Sheeran',
-      'cover': 'assets/cover1.jpg',
-    },
-    {
-      'title': 'Blinding Lights',
-      'artist': 'The Weeknd',
-      'cover': 'assets/cover2.jpg',
-    },
-    {
-      'title': 'LONGUE VIE...',
-      'artist': 'Laylow',
-      'cover': 'assets/cover.jpeg',
-    },
-    // Ajoute plus de chansons ici si besoin !
-  ];
+  late Future<List<HistoryItem>> _historyFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _historyFuture = HistoryService().fetchUserHistory(widget.userId);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +26,6 @@ class HistoryPageState extends State<HistoryPage> {
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          // Dégradé de fond
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
@@ -50,8 +41,6 @@ class HistoryPageState extends State<HistoryPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 10),
-
-                // Back Arrow + Titre de la page
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10.0),
                   child: Row(
@@ -77,17 +66,42 @@ class HistoryPageState extends State<HistoryPage> {
 
                 const SizedBox(height: 20),
 
-                // Liste de l'historique
                 Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: history.length,
-                    itemBuilder: (context, index) {
-                      final item = history[index];
-                      return _buildHistoryTile(
-                        coverPath: item['cover']!,
-                        title: item['title']!,
-                        artist: item['artist']!,
+                  child: FutureBuilder<List<HistoryItem>>(
+                    future: _historyFuture,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator(color: Colors.white));
+                      } else if (snapshot.hasError) {
+                        return Center(
+                          child: Text(
+                            'Erreur : ${snapshot.error}',
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                        );
+                      }
+
+                      final history = snapshot.data ?? [];
+
+                      if (history.isEmpty) {
+                        return const Center(
+                          child: Text(
+                            "Aucun historique trouvé.",
+                            style: TextStyle(color: Colors.white, fontSize: 16),
+                          ),
+                        );
+                      }
+
+                      return ListView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: history.length,
+                        itemBuilder: (context, index) {
+                          final item = history[index];
+                          return _buildHistoryTile(
+                            title: item.title,
+                            artist: item.artist,
+                          );
+                        },
                       );
                     },
                   ),
@@ -100,9 +114,7 @@ class HistoryPageState extends State<HistoryPage> {
     );
   }
 
-  // Widget pour une "tuile" d'historique
   Widget _buildHistoryTile({
-    required String coverPath,
     required String title,
     required String artist,
   }) {
@@ -117,11 +129,10 @@ class HistoryPageState extends State<HistoryPage> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         leading: ClipRRect(
           borderRadius: BorderRadius.circular(10),
-          child: Image.asset(
-            coverPath,
-            width: 60,
-            height: 60,
-            fit: BoxFit.cover,
+          child: const Icon(
+            Icons.music_note,
+            size: 40,
+            color: Colors.white,
           ),
         ),
         title: Text(
@@ -139,10 +150,6 @@ class HistoryPageState extends State<HistoryPage> {
             fontSize: 14,
           ),
         ),
-        onTap: () {
-          // Action à faire si on clique sur la musique de l'historique
-          // Par exemple => Aller sur la page de résultat, relancer la musique, etc.
-        },
       ),
     );
   }
