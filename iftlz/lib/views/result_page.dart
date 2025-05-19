@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:Iftlz/spotify_api/spotify_service.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 
 class ResultPage extends StatefulWidget {
@@ -9,18 +11,30 @@ class ResultPage extends StatefulWidget {
 }
 
 class ResultPageState extends State<ResultPage> {
-  // Variables statiques pour la démo
-  final String songTitle = 'Nom de la musique';
-  final String artistName = 'Nom de l’artiste';
-  final String coverAssetPath = 'assets/cover.jpeg'; // Mets ton image ici
+
+  final SpotifyService spotifyService = SpotifyService();
+
+  final String songTitle = '...DE BÂTARD';
+  final String artistName = 'Laylow';
+  String? coverAssetUrl;
   final String logoAssetPath = 'assets/logo.png'; // Ton logo ici
 
-
   @override
-  void initState(){
+  void initState() {
     super.initState();
+    fetchAlbumCover();
   }
 
+  // Récupère l'image de l'album depuis l'API Spotify
+  void fetchAlbumCover() async {
+    final trackData = await spotifyService.getAlbumCoverForSpecifiedTrack(songTitle, artistName);
+
+    if (trackData != null) {
+      setState(() {
+        coverAssetUrl = trackData;
+      });
+    }
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -86,8 +100,18 @@ class ResultPageState extends State<ResultPage> {
                         offset: const Offset(0, 8),
                       ),
                     ],
-                    image: DecorationImage(
-                      image: AssetImage(coverAssetPath),
+                  ),
+                  child: coverAssetUrl == null
+                      ? Center(
+                    child: LoadingAnimationWidget.staggeredDotsWave(
+                      color: Colors.white,
+                      size: 100,
+                    ),
+                  )
+                      : ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.network(
+                      coverAssetUrl!,
                       fit: BoxFit.cover,
                     ),
                   ),
