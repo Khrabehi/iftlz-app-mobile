@@ -7,7 +7,7 @@ class HistoryService {
 
   Future<List<HistoryItem>> fetchUserHistory(String userId, {int limit = 10}) async {
     try {
-      final uri = Uri.parse("$_baseUrl/users/$userId/history");
+      final uri = Uri.parse("$_baseUrl/users/$userId/history?limit=$limit");
 
       final response = await http.get(uri, headers: {
         'accept': 'application/json',
