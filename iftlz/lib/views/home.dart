@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:Iftlz/connection/ServerManager.dart';
+import 'package:Iftlz/connection/match_song_api.dart';
 import 'package:Iftlz/connection/disconnect_in_api.dart';
 import 'package:Iftlz/connection/init_connection.dart';
 import 'package:Iftlz/views/add_song.dart';
@@ -109,7 +109,7 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
           if(mounted){
             AccountGlobal user = Provider.of<AccountGlobal>(context, listen: false);
             // Envoyer le fichier audio au serveur après l'enregistrement
-            ServerManager().sendAudioFile(_audioFile!, user).then((response) {
+            MatchSongService().sendAudioFile(_audioFile!, user).then((response) {
               print("Réponse du serveur: $response");
 
               // Naviguer vers la page des résultats
@@ -164,7 +164,7 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
                       IconButton(
                         icon: Icon(Icons.settings, color: Colors.white),
                         onPressed: () {
-                          _showAccountMenu(context);
+                          _showAccountMenu(context, account);
                         },
                       ),
                       IconButton(
@@ -258,7 +258,7 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
     );
   }
 
-  void _showAccountMenu(BuildContext context) {
+  void _showAccountMenu(BuildContext context, AccountGlobal account) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
@@ -278,7 +278,7 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const HistoryPage(),
+                      builder: (context) => HistoryPage(userId: account.id),
                     ),
                   );
                 },

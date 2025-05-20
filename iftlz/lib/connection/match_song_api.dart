@@ -5,7 +5,7 @@ import 'package:http_parser/http_parser.dart';
 
 
 
-class ServerManager {
+class MatchSongService {
   final String _baseUrl = "https://iftlzaudio.hodindorian.com"; // Remplace par ton URL
 
   Future<String> sendAudioFile(File audioFile, AccountGlobal user) async {
