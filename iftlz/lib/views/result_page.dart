@@ -2,22 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:Iftlz/spotify_api/spotify_service.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
-
 class ResultPage extends StatefulWidget {
-  const ResultPage({super.key});
+  final String songTitle;
+  final String artistName;
+
+  const ResultPage({
+    Key? key,
+    required this.songTitle,
+    required this.artistName,
+  }) : super(key: key);
 
   @override
   ResultPageState createState() => ResultPageState();
 }
 
 class ResultPageState extends State<ResultPage> {
-
   final SpotifyService spotifyService = SpotifyService();
-
-  final String songTitle = '...DE BÂTARD';
-  final String artistName = 'Laylow';
   String? coverAssetUrl;
-  final String logoAssetPath = 'assets/logo.png'; // Ton logo ici
+  final String logoAssetPath = 'assets/logo.png';
 
   @override
   void initState() {
@@ -25,23 +27,26 @@ class ResultPageState extends State<ResultPage> {
     fetchAlbumCover();
   }
 
-  // Récupère l'image de l'album depuis l'API Spotify
   void fetchAlbumCover() async {
-    final trackData = await spotifyService.getAlbumCoverForSpecifiedTrack(songTitle, artistName);
+    final coverUrl = await spotifyService.getAlbumCoverForSpecifiedTrack(
+      widget.songTitle,
+      widget.artistName,
+    );
 
-    if (trackData != null) {
+    if (mounted) {
       setState(() {
-        coverAssetUrl = trackData;
+        coverAssetUrl = coverUrl;
       });
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          // Background dégradé
+          // Background
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
@@ -52,32 +57,27 @@ class ResultPageState extends State<ResultPage> {
             ),
           ),
 
-          // Contenu de la page
+          // Content
           SafeArea(
             child: Column(
               children: [
                 const SizedBox(height: 10),
 
-                // Row avec Back Arrow et un espace pour centrer le logo
+                // Back button
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10.0),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      // Bouton de retour
                       IconButton(
                         icon: const Icon(Icons.arrow_back, color: Colors.white, size: 30),
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
+                        onPressed: () => Navigator.pop(context),
                       ),
-                      // Spacer pour centrer le logo (optionnel)
-                      const SizedBox(width: 50),
                     ],
                   ),
                 ),
 
-                // Logo plus petit
+                // Logo
                 Image.asset(
                   logoAssetPath,
                   width: 100,
@@ -86,7 +86,7 @@ class ResultPageState extends State<ResultPage> {
 
                 const SizedBox(height: 30),
 
-                // Cover de la musique
+                // Cover
                 Container(
                   width: 250,
                   height: 250,
@@ -113,15 +113,18 @@ class ResultPageState extends State<ResultPage> {
                     child: Image.network(
                       coverAssetUrl!,
                       fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return const Icon(Icons.music_note, size: 50, color: Colors.white);
+                      },
                     ),
                   ),
                 ),
 
                 const SizedBox(height: 30),
 
-                // Titre de la musique
+                // Title
                 Text(
-                  songTitle,
+                  widget.songTitle,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 28,
@@ -139,9 +142,9 @@ class ResultPageState extends State<ResultPage> {
 
                 const SizedBox(height: 10),
 
-                // Nom de l'artiste
+                // Artist
                 Text(
-                  artistName,
+                  widget.artistName,
                   style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 20,
@@ -152,13 +155,11 @@ class ResultPageState extends State<ResultPage> {
 
                 const Spacer(),
 
-                // Bouton "Rechercher à nouveau"
+                // Button
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 40.0),
                   child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
+                    onPressed: () => Navigator.pop(context),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
                       foregroundColor: Colors.black,

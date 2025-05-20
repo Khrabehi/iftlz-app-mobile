@@ -1,13 +1,15 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'package:Iftlz/connection/ServerManager.dart';
 import 'package:Iftlz/connection/disconnect_in_api.dart';
 import 'package:Iftlz/connection/init_connection.dart';
 import 'package:Iftlz/views/add_song.dart';
-import 'package:Iftlz/views/audio_player_page.dart';
 import 'package:Iftlz/views/connection/sign_in_page.dart';
 import 'package:Iftlz/views/history_page.dart';
 import 'package:Iftlz/views/result_page.dart';
+import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit_config.dart';
 import 'package:flutter/material.dart';
 import 'package:Iftlz/model/global_object.dart';
 import 'package:Iftlz/model/global_account.dart';
@@ -66,34 +68,34 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
   }
 
   void _startRecording() async {
-    // Demander les permissions pour le microphone et le stockage
     var micStatus = await Permission.microphone.request();
+    var storageStatus = await Permission.storage.request(); // Pour pouvoir écrire dans Download
 
     if (micStatus != PermissionStatus.granted) {
       print("Permissions refusées !");
       return;
     }
 
-    // Obtenir un chemin de fichier temporaire
-    final tempDir = await getTemporaryDirectory();
-    String filePath = "${tempDir.path}/recorded_audio.aac"; // Format AAC compatible
+    final directory = Directory('/storage/emulated/0/Download');
+    if (!(await directory.exists())) {
+      await directory.create(recursive: true);
+    }
 
-    _audioFile = File(filePath);
+    String aacPath = "${directory.path}/recorded_audio.aac";
+    _audioFile = File(aacPath);
 
     try {
-      // Lancer l'enregistrement
       await _recorder.openRecorder();
       await _recorder.startRecorder(
-        toFile: filePath,
+        toFile: aacPath,
         codec: Codec.aacADTS,
       );
 
       setState(() {
         _isRecording = true;
-        _animationController.repeat(reverse: true); // Lancer l'animation de respiration
+        _animationController.repeat(reverse: true);
       });
 
-      // Arrêter après 10 secondes
       Future.delayed(const Duration(seconds: 10), () async {
         if (_isRecording) {
           await _recorder.stopRecorder();
@@ -101,38 +103,68 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
           _isRecording = false;
 
           setState(() {
-            _animationController.stop(); // Arrêter l'animation
+            _animationController.stop();
           });
 
-          print("Enregistrement terminé: $filePath");
+          print("✅ Enregistrement terminé: $aacPath");
+          print("📦 Taille fichier AAC: ${await File(aacPath).length()} octets");
 
-          if(mounted){
-            AccountGlobal user = Provider.of<AccountGlobal>(context, listen: false);
-            // Envoyer le fichier audio au serveur après l'enregistrement
-            ServerManager().sendAudioFile(_audioFile!, user).then((response) {
-              print("Réponse du serveur: $response");
+          // Conversion MP3
+          final mp3Path = "${directory.path}/converted_audio.mp3";
+          final session = await FFmpegKit.execute(
+              '-y -i "$aacPath" -codec:a libmp3lame -qscale:a 2 "$mp3Path"'
+          );
 
-              // Naviguer vers la page des résultats
+          final returnCode = await session.getReturnCode();
+          if (returnCode?.isValueSuccess() != true) {
+            print("❌ Erreur de conversion FFmpeg");
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text("Erreur lors de la conversion en MP3")),
+            );
+            return;
+          }
+
+          print("🎵 Conversion réussie : $mp3Path");
+
+          File mp3File = File(mp3Path);
+          AccountGlobal user = Provider.of<AccountGlobal>(context, listen: false);
+
+          // Envoi du fichier MP3
+          ServerManager().sendAudioFile(mp3File, user).then((responseBody) {
+            print("📨 Réponse du serveur: $responseBody");
+
+            try {
+              final data = jsonDecode(responseBody);
+              final String title = data['title'];
+              final String artist = data['artist'];
+
               if (mounted) {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => ResultPage()),
+                  MaterialPageRoute(
+                    builder: (context) => ResultPage(
+                      songTitle: title,
+                      artistName: artist,
+                    ),
+                  ),
                 );
               }
-            }).catchError((error) {
-              print("Erreur: $error");
-            });
-          }
+            } catch (e) {
+              print("❗ Erreur JSON: $e");
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text("Erreur de lecture des données.")),
+              );
+            }
+          }).catchError((error) {
+            print("❗ Erreur envoi: $error");
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text("Erreur : $error")),
+            );
+          });
         }
       });
     } catch (e) {
-      print("Erreur lors de l'enregistrement: $e");
-      setState(() {
-        _isSearching = false;
-        Navigator.push(context, MaterialPageRoute(
-          builder: (context) => AudioPlayerPage(filePath: filePath),
-        ));
-      });
+      print("❗ Erreur d'enregistrement: $e");
     }
   }
 
