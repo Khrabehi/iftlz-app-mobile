@@ -69,10 +69,9 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
 
   void _startRecording() async {
     var micStatus = await Permission.microphone.request();
-    var storageStatus = await Permission.storage.request(); // Pour pouvoir écrire dans Download
 
     if (micStatus != PermissionStatus.granted) {
-      print("Permissions refusées !");
+      print("Permissions refusées pour le microphone.");
       return;
     }
 
@@ -89,6 +88,8 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
       await _recorder.startRecorder(
         toFile: aacPath,
         codec: Codec.aacADTS,
+        sampleRate: 44100,
+        numChannels: 1,
       );
 
       setState(() {
@@ -106,10 +107,9 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
             _animationController.stop();
           });
 
-          print("✅ Enregistrement terminé: $aacPath");
-          print("📦 Taille fichier AAC: ${await File(aacPath).length()} octets");
+          print("Enregistrement terminé: $aacPath");
+          print("Taille du fichier AAC: ${await File(aacPath).length()} octets");
 
-          // Conversion MP3
           final mp3Path = "${directory.path}/converted_audio.mp3";
           final session = await FFmpegKit.execute(
               '-y -i "$aacPath" -codec:a libmp3lame -qscale:a 2 "$mp3Path"'
@@ -117,21 +117,20 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
 
           final returnCode = await session.getReturnCode();
           if (returnCode?.isValueSuccess() != true) {
-            print("❌ Erreur de conversion FFmpeg");
+            print("Erreur de conversion FFmpeg.");
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text("Erreur lors de la conversion en MP3")),
             );
             return;
           }
 
-          print("🎵 Conversion réussie : $mp3Path");
+          print("Conversion réussie : $mp3Path");
 
           File mp3File = File(mp3Path);
           AccountGlobal user = Provider.of<AccountGlobal>(context, listen: false);
 
-          // Envoi du fichier MP3
           ServerManager().sendAudioFile(mp3File, user).then((responseBody) {
-            print("📨 Réponse du serveur: $responseBody");
+            print("Réponse du serveur: $responseBody");
 
             try {
               final data = jsonDecode(responseBody);
@@ -150,13 +149,13 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
                 );
               }
             } catch (e) {
-              print("❗ Erreur JSON: $e");
+              print("Erreur de parsing JSON: $e");
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text("Erreur de lecture des données.")),
               );
             }
           }).catchError((error) {
-            print("❗ Erreur envoi: $error");
+            print("Erreur lors de l'envoi: $error");
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text("Erreur : $error")),
             );
@@ -164,7 +163,7 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
         }
       });
     } catch (e) {
-      print("❗ Erreur d'enregistrement: $e");
+      print("Erreur pendant l'enregistrement: $e");
     }
   }
 
