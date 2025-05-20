@@ -1,5 +1,6 @@
 import 'package:Iftlz/connection/hisotric_api.dart';
 import 'package:Iftlz/model/histoery_item.dart';
+import 'package:Iftlz/spotify_api/spotify_service.dart';
 import 'package:flutter/material.dart';
 
 class HistoryPage extends StatefulWidget {
@@ -114,43 +115,70 @@ class HistoryPageState extends State<HistoryPage> {
     );
   }
 
+  Future<String?> fetchCover(String title, String artist) async {
+    return await SpotifyService().getAlbumCoverForSpecifiedTrack(title, artist);
+  }
+
   Widget _buildHistoryTile({
     required String title,
     required String artist,
   }) {
-    return Card(
-      color: Colors.white.withOpacity(0.1),
-      margin: const EdgeInsets.only(bottom: 15),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
-      elevation: 5,
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        leading: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: const Icon(
-            Icons.music_note,
-            size: 40,
-            color: Colors.white,
+    return FutureBuilder<String?>(
+      future: fetchCover(title, artist),
+      builder: (context, snapshot) {
+        Widget leading;
+
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          leading = const SizedBox(
+            width: 40,
+            height: 40,
+            child: CircularProgressIndicator(color: Colors.white),
+          );
+        } else if (snapshot.hasData && snapshot.data != null) {
+          leading = ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.network(
+              snapshot.data!,
+              width: 50,
+              height: 50,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return const Icon(Icons.music_note, size: 40, color: Colors.white);
+              },
+            ),
+          );
+        } else {
+          leading = const Icon(Icons.music_note, size: 40, color: Colors.white);
+        }
+
+        return Card(
+          color: Colors.white.withOpacity(0.1),
+          margin: const EdgeInsets.only(bottom: 15),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
           ),
-        ),
-        title: Text(
-          title,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
+          elevation: 5,
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            leading: leading,
+            title: Text(
+              title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            subtitle: Text(
+              artist,
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 14,
+              ),
+            ),
           ),
-        ),
-        subtitle: Text(
-          artist,
-          style: const TextStyle(
-            color: Colors.white70,
-            fontSize: 14,
-          ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

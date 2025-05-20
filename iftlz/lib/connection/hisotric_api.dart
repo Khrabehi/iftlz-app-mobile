@@ -3,11 +3,11 @@ import 'package:Iftlz/model/histoery_item.dart';
 import 'package:http/http.dart' as http;
 
 class HistoryService {
-  final String _baseUrl = "https://iftlzaudio.hodindorian.com"; // Remplace par ton URL
+  final String _baseUrl = "https://iftlzaudio.hodindorian.com/";
 
   Future<List<HistoryItem>> fetchUserHistory(String userId, {int limit = 10}) async {
     try {
-      final uri = Uri.parse("$_baseUrl/users/$userId/history?limit=$limit");
+      final uri = Uri.parse("$_baseUrl/users/$userId/history");
 
       final response = await http.get(uri, headers: {
         'accept': 'application/json',
