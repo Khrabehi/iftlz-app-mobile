@@ -7,6 +7,7 @@ import 'package:Iftlz/connection/init_connection.dart';
 import 'package:Iftlz/views/add_song.dart';
 import 'package:Iftlz/views/connection/sign_in_page.dart';
 import 'package:Iftlz/views/history_page.dart';
+import 'package:Iftlz/views/no_result_page.dart';
 import 'package:Iftlz/views/result_page.dart';
 import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit_config.dart';
@@ -139,6 +140,12 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
 
             try {
               final data = jsonDecode(responseBody);
+              if(data['message'] != null){
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const NoResultPage()),
+                );
+              }
               final String title = data['title'];
               final String artist = data['artist'];
 
@@ -156,16 +163,10 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
             } catch (e) {
               print("Erreur de parsing JSON: $e");
               stopAnimation();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Erreur de lecture des données.")),
-              );
             }
           }).catchError((error) {
             print("Erreur lors de l'envoi: $error");
             stopAnimation();
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text("Erreur : $error")),
-            );
           });
         }
       });
