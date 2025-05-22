@@ -10,7 +10,7 @@ class ServerManager {
 
   Future<String> sendAudioFile(File audioFile, AccountGlobal user) async {
     try {
-      var uri = Uri.parse("http://10.0.2.2:8000/songs/match");
+      var uri = Uri.parse("$_baseUrl/songs/match");
 
       // Création de la requête multipart
       var request = http.MultipartRequest("POST", uri)

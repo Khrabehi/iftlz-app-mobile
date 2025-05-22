@@ -75,7 +75,8 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
       return;
     }
 
-    final directory = Directory('/storage/emulated/0/Download');
+    final directory = await getApplicationDocumentsDirectory();
+
     if (!(await directory.exists())) {
       await directory.create(recursive: true);
     }
@@ -112,7 +113,7 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
 
           final mp3Path = "${directory.path}/converted_audio.mp3";
           final session = await FFmpegKit.execute(
-              '-y -i "$aacPath" -codec:a libmp3lame -qscale:a 2 "$mp3Path"'
+            '-y -i "$aacPath" -codec:a libmp3lame -qscale:a 2 "$mp3Path"',
           );
 
           final returnCode = await session.getReturnCode();
@@ -166,7 +167,6 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
       print("Erreur pendant l'enregistrement: $e");
     }
   }
-
   @override
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.of(context).size.width;
