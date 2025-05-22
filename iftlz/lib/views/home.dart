@@ -10,7 +10,6 @@ import 'package:Iftlz/views/history_page.dart';
 import 'package:Iftlz/views/no_result_page.dart';
 import 'package:Iftlz/views/result_page.dart';
 import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
-import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit_config.dart';
 import 'package:flutter/material.dart';
 import 'package:Iftlz/model/global_object.dart';
 import 'package:Iftlz/model/global_account.dart';
