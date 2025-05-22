@@ -167,13 +167,16 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
       print("Erreur pendant l'enregistrement: $e");
     }
   }
+
   @override
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.of(context).size.width;
+
     return Scaffold(
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
+          // Fond dégradé
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
@@ -183,17 +186,20 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
               ),
             ),
           ),
+
+          // Contenu scrollable
           SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Ligne d'icônes
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       IconButton(
-                        icon: Icon(Icons.settings, color: Colors.white),
+                        icon: const Icon(Icons.settings, color: Colors.white),
                         onPressed: () {
                           _showAccountMenu(context, account);
                         },
@@ -217,21 +223,23 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
                       ),
                     ],
                   ),
-                  const Spacer(),
 
-                  // Logo de l'application
+                  const SizedBox(height: 100), // Remplace le Spacer du haut
+
+                  // Logo
                   Center(
                     child: Image.asset(
                       'assets/logo.png',
-                      width: screenWidth*0.8,
+                      width: screenWidth * 0.8,
                     ),
                   ),
 
-                  // Bouton stylisé avec une loupe + animation breathing
+                  const SizedBox(height: 60),
+
+                  // Bouton animé
                   GestureDetector(
                     onTap: () {
                       _startRecording();
-                      // Tu peux lancer ta logique de recherche ici
                     },
                     child: Transform.scale(
                       scale: _isSearching ? _breathingAnimation.value : 1.0,
@@ -279,7 +287,7 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
                     textAlign: TextAlign.center,
                   ),
 
-                  const Spacer(),
+                  const SizedBox(height: 100), // Remplace le Spacer du bas
                 ],
               ),
             ),
