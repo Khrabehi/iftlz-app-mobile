@@ -85,6 +85,11 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
     _audioFile = File(aacPath);
 
     try {
+      setState(() {
+        _isSearching = true;
+        _animationController.repeat(reverse: true);
+      });
+
       await _recorder.openRecorder();
       await _recorder.startRecorder(
         toFile: aacPath,
@@ -93,10 +98,7 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
         numChannels: 1,
       );
 
-      setState(() {
-        _isRecording = true;
-        _animationController.repeat(reverse: true);
-      });
+      _isRecording = true;
 
       Future.delayed(const Duration(seconds: 10), () async {
         if (_isRecording) {
@@ -133,6 +135,8 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
           MatchSongService().sendAudioFile(mp3File, user).then((responseBody) {
             print("Réponse du serveur: $responseBody");
 
+            stopAnimation();
+
             try {
               final data = jsonDecode(responseBody);
               final String title = data['title'];
@@ -151,12 +155,14 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
               }
             } catch (e) {
               print("Erreur de parsing JSON: $e");
+              stopAnimation();
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text("Erreur de lecture des données.")),
               );
             }
           }).catchError((error) {
             print("Erreur lors de l'envoi: $error");
+            stopAnimation();
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text("Erreur : $error")),
             );
@@ -164,8 +170,18 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
         }
       });
     } catch (e) {
+      stopAnimation();
       print("Erreur pendant l'enregistrement: $e");
     }
+  }
+
+  void stopAnimation(){
+    setState(() {
+      _isSearching = false;
+      _isRecording = false;
+      _animationController.stop();
+      _animationController.reset();
+    });
   }
 
   @override
@@ -270,9 +286,11 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
                   const SizedBox(height: 20),
 
                   // Texte en dessous du bouton
-                  const Text(
-                    'Vous avez zappé ? Lancez une recherche !',
-                    style: TextStyle(
+                  Text(
+                    _isSearching
+                        ? 'Recherche en cours...'
+                        : 'Vous avez zappé ? Lancez une recherche !',
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.w300,
@@ -286,7 +304,6 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
                     ),
                     textAlign: TextAlign.center,
                   ),
-
                   const SizedBox(height: 100), // Remplace le Spacer du bas
                 ],
               ),
