@@ -3,12 +3,19 @@ import 'package:Iftlz/model/global_object.dart';
 import 'package:Iftlz/reusable_widget/method/http_override.dart';
 import 'package:Iftlz/views/home.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'dart:io';
 
 
-void main() {
+void main() async{
   WidgetsFlutterBinding.ensureInitialized();
+
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown, // tu peux enlever celui-là si tu veux seulement portraitUp
+  ]);
+
   HttpOverrides.global = MyHttpOverrides();
   runApp(
       MultiProvider(
