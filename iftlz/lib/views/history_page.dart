@@ -1,5 +1,5 @@
 import 'package:Iftlz/connection/hisotric_api.dart';
-import 'package:Iftlz/model/histoery_item.dart';
+import 'package:Iftlz/model/history_item.dart';
 import 'package:Iftlz/spotify_api/spotify_service.dart';
 import 'package:flutter/material.dart';
 

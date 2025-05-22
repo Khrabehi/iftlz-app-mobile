@@ -49,12 +49,12 @@ class AddSongPageState extends State<AddSongPage> {
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Chanson ajoutée : $response')),
+        SnackBar(content: Text('Chanson ajoutée avec succès.')),
       );
       Navigator.pop(context);
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur : $e')),
+        SnackBar(content: Text('Erreur lors de l\'ajout du son')),
       );
     } finally {
       setState(() => isLoading = false);

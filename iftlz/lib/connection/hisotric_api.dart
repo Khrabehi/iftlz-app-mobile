@@ -1,9 +1,9 @@
 import 'dart:convert';
-import 'package:Iftlz/model/histoery_item.dart';
+import 'package:Iftlz/model/history_item.dart';
 import 'package:http/http.dart' as http;
 
 class HistoryService {
-  final String _baseUrl = "https://iftlzaudio.hodindorian.com/";
+  final String _baseUrl = "https://iftlzaudio.hodindorian.com";
 
   Future<List<HistoryItem>> fetchUserHistory(String userId, {int limit = 10}) async {
     try {
