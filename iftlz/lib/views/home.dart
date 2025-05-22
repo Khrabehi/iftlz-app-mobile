@@ -130,7 +130,7 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
           File mp3File = File(mp3Path);
           AccountGlobal user = Provider.of<AccountGlobal>(context, listen: false);
 
-          ServerManager().sendAudioFile(mp3File, user).then((responseBody) {
+          MatchSongService().sendAudioFile(mp3File, user).then((responseBody) {
             print("Réponse du serveur: $responseBody");
 
             try {
