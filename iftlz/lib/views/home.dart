@@ -322,34 +322,56 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
         borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
       ),
       builder: (BuildContext context) {
+        final bool isEnabled = object.alreadyConnected;
+
         return Container(
           padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 10),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: const Icon(Icons.history, color: Colors.black),
-                title: const Text('Historique'),
-                onTap: () {
+                leading: Icon(
+                  Icons.history,
+                  color: isEnabled ? Colors.black : Colors.grey,
+                ),
+                title: Text(
+                  'Historique',
+                  style: TextStyle(
+                    color: isEnabled ? Colors.black : Colors.grey,
+                  ),
+                ),
+                onTap: isEnabled
+                    ? () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (context) => HistoryPage(userId: account.id),
                     ),
                   );
-                },
+                }
+                    : null,
               ),
               ListTile(
-                leading: const Icon(Icons.library_music, color: Colors.black),
-                title: const Text('Ajouter musique'),
-                onTap: () {
+                leading: Icon(
+                  Icons.library_music,
+                  color: isEnabled ? Colors.black : Colors.grey,
+                ),
+                title: Text(
+                  'Ajouter musique',
+                  style: TextStyle(
+                    color: isEnabled ? Colors.black : Colors.grey,
+                  ),
+                ),
+                onTap: isEnabled
+                    ? () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (context) => const AddSongPage(),
                     ),
                   );
-                },
+                }
+                    : null,
               ),
             ],
           ),
