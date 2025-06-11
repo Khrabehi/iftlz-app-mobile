@@ -7,9 +7,9 @@ import 'package:Iftlz/connection/init_connection.dart';
 import 'package:Iftlz/views/add_song.dart';
 import 'package:Iftlz/views/connection/sign_in_page.dart';
 import 'package:Iftlz/views/history_page.dart';
+import 'package:Iftlz/views/no_result_page.dart';
 import 'package:Iftlz/views/result_page.dart';
 import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
-import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit_config.dart';
 import 'package:flutter/material.dart';
 import 'package:Iftlz/model/global_object.dart';
 import 'package:Iftlz/model/global_account.dart';
@@ -85,6 +85,11 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
     _audioFile = File(aacPath);
 
     try {
+      setState(() {
+        _isSearching = true;
+        _animationController.repeat(reverse: true);
+      });
+
       await _recorder.openRecorder();
       await _recorder.startRecorder(
         toFile: aacPath,
@@ -93,10 +98,7 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
         numChannels: 1,
       );
 
-      setState(() {
-        _isRecording = true;
-        _animationController.repeat(reverse: true);
-      });
+      _isRecording = true;
 
       Future.delayed(const Duration(seconds: 10), () async {
         if (_isRecording) {
@@ -133,8 +135,16 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
           MatchSongService().sendAudioFile(mp3File, user).then((responseBody) {
             print("Réponse du serveur: $responseBody");
 
+            stopAnimation();
+
             try {
               final data = jsonDecode(responseBody);
+              if(data['message'] != null){
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const NoResultPage()),
+                );
+              }
               final String title = data['title'];
               final String artist = data['artist'];
 
@@ -151,29 +161,38 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
               }
             } catch (e) {
               print("Erreur de parsing JSON: $e");
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Erreur de lecture des données.")),
-              );
+              stopAnimation();
             }
           }).catchError((error) {
             print("Erreur lors de l'envoi: $error");
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text("Erreur : $error")),
-            );
+            stopAnimation();
           });
         }
       });
     } catch (e) {
+      stopAnimation();
       print("Erreur pendant l'enregistrement: $e");
     }
   }
+
+  void stopAnimation(){
+    setState(() {
+      _isSearching = false;
+      _isRecording = false;
+      _animationController.stop();
+      _animationController.reset();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.of(context).size.width;
+
     return Scaffold(
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
+          // Fond dégradé
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
@@ -183,17 +202,20 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
               ),
             ),
           ),
+
+          // Contenu scrollable
           SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Ligne d'icônes
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       IconButton(
-                        icon: Icon(Icons.settings, color: Colors.white),
+                        icon: const Icon(Icons.settings, color: Colors.white),
                         onPressed: () {
                           _showAccountMenu(context, account);
                         },
@@ -217,21 +239,23 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
                       ),
                     ],
                   ),
-                  const Spacer(),
 
-                  // Logo de l'application
+                  const SizedBox(height: 100), // Remplace le Spacer du haut
+
+                  // Logo
                   Center(
                     child: Image.asset(
                       'assets/logo.png',
-                      width: screenWidth*0.8,
+                      width: screenWidth * 0.8,
                     ),
                   ),
 
-                  // Bouton stylisé avec une loupe + animation breathing
+                  const SizedBox(height: 60),
+
+                  // Bouton animé
                   GestureDetector(
                     onTap: () {
                       _startRecording();
-                      // Tu peux lancer ta logique de recherche ici
                     },
                     child: Transform.scale(
                       scale: _isSearching ? _breathingAnimation.value : 1.0,
@@ -262,9 +286,11 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
                   const SizedBox(height: 20),
 
                   // Texte en dessous du bouton
-                  const Text(
-                    'Vous avez zappé ? Lancez une recherche !',
-                    style: TextStyle(
+                  Text(
+                    _isSearching
+                        ? 'Recherche en cours...'
+                        : 'Vous avez zappé ? Lancez une recherche !',
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.w300,
@@ -278,8 +304,7 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
                     ),
                     textAlign: TextAlign.center,
                   ),
-
-                  const Spacer(),
+                  const SizedBox(height: 100), // Remplace le Spacer du bas
                 ],
               ),
             ),
@@ -297,34 +322,56 @@ class HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMi
         borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
       ),
       builder: (BuildContext context) {
+        final bool isEnabled = object.alreadyConnected;
+
         return Container(
           padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 10),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: const Icon(Icons.history, color: Colors.black),
-                title: const Text('Historique'),
-                onTap: () {
+                leading: Icon(
+                  Icons.history,
+                  color: isEnabled ? Colors.black : Colors.grey,
+                ),
+                title: Text(
+                  'Historique',
+                  style: TextStyle(
+                    color: isEnabled ? Colors.black : Colors.grey,
+                  ),
+                ),
+                onTap: isEnabled
+                    ? () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (context) => HistoryPage(userId: account.id),
                     ),
                   );
-                },
+                }
+                    : null,
               ),
               ListTile(
-                leading: const Icon(Icons.library_music, color: Colors.black),
-                title: const Text('Ajouter musique'),
-                onTap: () {
+                leading: Icon(
+                  Icons.library_music,
+                  color: isEnabled ? Colors.black : Colors.grey,
+                ),
+                title: Text(
+                  'Ajouter musique',
+                  style: TextStyle(
+                    color: isEnabled ? Colors.black : Colors.grey,
+                  ),
+                ),
+                onTap: isEnabled
+                    ? () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (context) => const AddSongPage(),
                     ),
                   );
-                },
+                }
+                    : null,
               ),
             ],
           ),

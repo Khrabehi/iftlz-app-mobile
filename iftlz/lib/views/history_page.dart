@@ -1,5 +1,5 @@
 import 'package:Iftlz/connection/hisotric_api.dart';
-import 'package:Iftlz/model/histoery_item.dart';
+import 'package:Iftlz/model/history_item.dart';
 import 'package:Iftlz/spotify_api/spotify_service.dart';
 import 'package:flutter/material.dart';
 
@@ -27,6 +27,7 @@ class HistoryPageState extends State<HistoryPage> {
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
+          // Background dégradé
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
@@ -42,6 +43,8 @@ class HistoryPageState extends State<HistoryPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 10),
+
+                // Header
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10.0),
                   child: Row(
@@ -67,12 +70,15 @@ class HistoryPageState extends State<HistoryPage> {
 
                 const SizedBox(height: 20),
 
+                // Contenu dynamique scrollable
                 Expanded(
                   child: FutureBuilder<List<HistoryItem>>(
                     future: _historyFuture,
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(child: CircularProgressIndicator(color: Colors.white));
+                        return const Center(
+                          child: CircularProgressIndicator(color: Colors.white),
+                        );
                       } else if (snapshot.hasError) {
                         return Center(
                           child: Text(

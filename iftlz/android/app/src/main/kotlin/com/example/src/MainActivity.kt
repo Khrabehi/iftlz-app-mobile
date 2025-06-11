@@ -1,4 +1,4 @@
-package com.example.src
+package com.example.iftlz
 
 import io.flutter.embedding.android.FlutterActivity
 
